@@ -25,6 +25,7 @@ const EditorModal = () => {
   // ✅ preview per field (supports multiple images)
   const [previews, setPreviews] = useState<Record<string, string>>({});
   const [loading, setLoading] = useState<any>(false);
+  const [clearedFields, setClearedFields] = useState<Record<string, boolean>>({});
   const Editor = useSharedCkEditor();
   if (!open) return null;
   if (!auth) return null;
@@ -61,12 +62,12 @@ const EditorModal = () => {
       fields.forEach((field) => {
         const input = form.elements.namedItem(field.key) as HTMLInputElement;
         if (!input) return;
-
         if (field.type === "image") {
           if (input.files?.[0]) {
             formData.append(field.key, input.files[0]);
-          }
-          else if (field.value) {
+          } else if (clearedFields[field.key]) {
+            formData.append(field.key, "");
+          } else if (field.value) {
             formData.append(field.key, field.value);
           }
         }
@@ -284,26 +285,40 @@ const EditorModal = () => {
                             }}
                           />
 
-                          <label
-                            htmlFor={`file-${field.key}`}
-                            className="flex items-center justify-center h-40 w-full border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:border-arch-accent hover:bg-gray-100 transition overflow-hidden"
-                          >
-                            {previews[field.key] ? (
-                              <img
-                                src={previews[field.key]}
-                                className="w-full h-full object-contain"
-                              />
-                            ) : field.value ? (
-                              <img
-                                src={field.value}
-                                className="w-full h-full object-contain"
-                              />
-                            ) : (
-                              <span className="text-gray-500 text-sm">
-                                Select {field.key}
-                              </span>
+                          <div className="relative">
+                            <label
+                              htmlFor={`file-${field.key}`}
+                              className="flex items-center justify-center h-40 w-full border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:border-arch-accent hover:bg-gray-100 transition overflow-hidden"
+                            >
+                              {previews[field.key] ? (
+                                <img
+                                  src={previews[field.key]}
+                                  className="w-full h-full object-contain"
+                                />
+                              ) : field.value && !clearedFields[field.key] ? (
+                                <img
+                                  src={field.value}
+                                  className="w-full h-full object-contain"
+                                />
+                              ) : (
+                                <span className="text-gray-500 text-sm">
+                                  Select {field.key}
+                                </span>
+                              )}
+                            </label>
+                            {(previews[field.key] || (field.value && !clearedFields[field.key])) && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setPreviews(prev => ({ ...prev, [field.key]: "" }));
+                                  setClearedFields(prev => ({ ...prev, [field.key]: true }));
+                                }}
+                                className="absolute top-1 end-1 w-7 h-7 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-700 duration-200 cursor-pointer"
+                              >
+                                🗑️
+                              </button>
                             )}
-                          </label>
+                          </div>
                         </div>
                       ) :
                         // rich text
@@ -396,7 +411,11 @@ const EditorModal = () => {
             <button
               disabled={loading}
               type="button"
-              onClick={closeEditor}
+              onClick={() => {
+                setClearedFields({});
+                setPreviews({});
+                closeEditor();
+              }}
               className="px-5 h-10 disabled:opacity-20 rounded-lg bg-gray-100 hover:bg-gray-200 duration-200 cursor-pointer"
             >
               {t.cancel}

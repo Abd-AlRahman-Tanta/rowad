@@ -899,7 +899,7 @@ function LoadingSpinner() {
   return /* @__PURE__ */ jsx("div", { className: "fixed inset-0 z-50000000000000000000 flex items-center justify-center bg-black/50 backdrop-blur-sm", children: /* @__PURE__ */ jsx(
     "div",
     {
-      className: "\r\n          w-12 h-12\r\n          border-4\r\n          border-arch-light\r\n          border-t-transparent\r\n          rounded-full\r\n          animate-spin\r\n          shadow-2xl\r\n        "
+      className: "\n          w-12 h-12\n          border-4\n          border-arch-light\n          border-t-transparent\n          rounded-full\n          animate-spin\n          shadow-2xl\n        "
     }
   ) });
 }
@@ -919,6 +919,7 @@ const EditorModal = () => {
   const { locale, auth } = usePage().props;
   const [previews, setPreviews] = useState({});
   const [loading, setLoading] = useState(false);
+  const [clearedFields, setClearedFields] = useState({});
   const Editor = useSharedCkEditor();
   if (!open) return null;
   if (!auth) return null;
@@ -945,6 +946,8 @@ const EditorModal = () => {
         if (field.type === "image") {
           if (input.files?.[0]) {
             formData.append(field.key, input.files[0]);
+          } else if (clearedFields[field.key]) {
+            formData.append(field.key, "");
           } else if (field.value) {
             formData.append(field.key, field.value);
           }
@@ -1116,29 +1119,43 @@ const EditorModal = () => {
                   }
                 }
               ),
-              /* @__PURE__ */ jsx(
-                "label",
-                {
-                  htmlFor: `file-${field.key}`,
-                  className: "flex items-center justify-center h-40 w-full border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:border-arch-accent hover:bg-gray-100 transition overflow-hidden",
-                  children: previews[field.key] ? /* @__PURE__ */ jsx(
-                    "img",
-                    {
-                      src: previews[field.key],
-                      className: "w-full h-full object-contain"
-                    }
-                  ) : field.value ? /* @__PURE__ */ jsx(
-                    "img",
-                    {
-                      src: field.value,
-                      className: "w-full h-full object-contain"
-                    }
-                  ) : /* @__PURE__ */ jsxs("span", { className: "text-gray-500 text-sm", children: [
-                    "Select ",
-                    field.key
-                  ] })
-                }
-              )
+              /* @__PURE__ */ jsxs("div", { className: "relative", children: [
+                /* @__PURE__ */ jsx(
+                  "label",
+                  {
+                    htmlFor: `file-${field.key}`,
+                    className: "flex items-center justify-center h-40 w-full border-2 border-dashed border-gray-300 rounded-lg cursor-pointer bg-gray-50 hover:border-arch-accent hover:bg-gray-100 transition overflow-hidden",
+                    children: previews[field.key] ? /* @__PURE__ */ jsx(
+                      "img",
+                      {
+                        src: previews[field.key],
+                        className: "w-full h-full object-contain"
+                      }
+                    ) : field.value && !clearedFields[field.key] ? /* @__PURE__ */ jsx(
+                      "img",
+                      {
+                        src: field.value,
+                        className: "w-full h-full object-contain"
+                      }
+                    ) : /* @__PURE__ */ jsxs("span", { className: "text-gray-500 text-sm", children: [
+                      "Select ",
+                      field.key
+                    ] })
+                  }
+                ),
+                (previews[field.key] || field.value && !clearedFields[field.key]) && /* @__PURE__ */ jsx(
+                  "button",
+                  {
+                    type: "button",
+                    onClick: () => {
+                      setPreviews((prev) => ({ ...prev, [field.key]: "" }));
+                      setClearedFields((prev) => ({ ...prev, [field.key]: true }));
+                    },
+                    className: "absolute top-1 end-1 w-7 h-7 rounded-full bg-red-500 text-white flex items-center justify-center hover:bg-red-700 duration-200 cursor-pointer",
+                    children: "🗑️"
+                  }
+                )
+              ] })
             ] }) : (
               // rich text
               field.type === "richtext" ? /* @__PURE__ */ jsx(
@@ -1223,7 +1240,11 @@ const EditorModal = () => {
               {
                 disabled: loading,
                 type: "button",
-                onClick: closeEditor,
+                onClick: () => {
+                  setClearedFields({});
+                  setPreviews({});
+                  closeEditor();
+                },
                 className: "px-5 h-10 disabled:opacity-20 rounded-lg bg-gray-100 hover:bg-gray-200 duration-200 cursor-pointer",
                 children: t.cancel
               }
@@ -3176,13 +3197,13 @@ const CourseCard = ({ topics, description, image, learningPoints, name, price, i
             Image,
             {
               src: image,
-              className: "\r\n            h-64\r\n            w-full\r\n            object-cover\r\n            group-hover:scale-105\r\n            transition-all\r\n            duration-500\r\n          "
+              className: "\n            h-64\n            w-full\n            object-cover\n            group-hover:scale-105\n            transition-all\n            duration-500\n          "
             }
           ),
           newCourse && /* @__PURE__ */ jsx(
             "div",
             {
-              className: "\r\n              absolute\r\n              top-4\r\n              end-4\r\n              bg-arch-accent\r\n              text-arch-light\r\n              text-xs\r\n              px-3\r\n              py-1\r\n              rounded-full\r\n              font-semibold\r\n              shadow-lg\r\n            ",
+              className: "\n              absolute\n              top-4\n              end-4\n              bg-arch-accent\n              text-arch-light\n              text-xs\n              px-3\n              py-1\n              rounded-full\n              font-semibold\n              shadow-lg\n            ",
               children: locale == "en" ? "NEW" : "جديد"
             }
           )
@@ -3191,7 +3212,7 @@ const CourseCard = ({ topics, description, image, learningPoints, name, price, i
           /* @__PURE__ */ jsx(
             SectionTitle,
             {
-              className: "\r\n            w-full\r\n            text-xl\r\n            font-bold\r\n            text-arch-dark\r\n            mb-3\r\n          ",
+              className: "\n            w-full\n            text-xl\n            font-bold\n            text-arch-dark\n            mb-3\n          ",
               children: name
             }
           ),
@@ -3686,7 +3707,7 @@ const AboutSection = ({ aboutButton, aboutDescription, aboutImages, aboutTitle, 
     /* @__PURE__ */ jsxs(
       EditableObject,
       {
-        className: `max-w-xl max-xl:max-w-md shrink-0  w-full rounded-lg overflow-hidden ${pImg?.className ?? ""}`,
+        className: `max-w-xl max-xl:max-w-md shrink-0  w-full aspect-[1.2] rounded-lg overflow-hidden ${pImg?.className ?? ""}`,
         style: pImg?.style,
         path: "aboutImages",
         fields: aboutImages,
@@ -4066,18 +4087,18 @@ const Review = ({ description, stars, userImage, userJob, userName, index }) => 
       observer.disconnect();
     };
   }, [description]);
-  return /* @__PURE__ */ jsxs("div", { className: "min-h-[25.5rem] bg-arch-card rounded-3xl\r\n                  border border-arch-gray/10\r\n                  p-8\r\n                  shadow-review\r\n                  hover:shadow-reviewHover\r\n                  transition-all duration-500\r\n                  hover:-translate-y-1", children: [
+  return /* @__PURE__ */ jsxs("div", { className: "min-h-[25.5rem] bg-arch-card rounded-3xl\n                  border border-arch-gray/10\n                  p-8\n                  shadow-review\n                  hover:shadow-reviewHover\n                  transition-all duration-500\n                  hover:-translate-y-1", children: [
     /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-4 mb-6", children: [
       userImage ? /* @__PURE__ */ jsx(
         Image,
         {
           src: userImage,
-          className: "\r\n                        w-16 aspect-square rounded-full object-cover\r\n                        border-2 border-arch-accent/20\r\n                      "
+          className: "\n                        w-16 aspect-square rounded-full object-cover\n                        border-2 border-arch-accent/20\n                      "
         }
       ) : /* @__PURE__ */ jsx(
         "div",
         {
-          className: "\r\n                        w-16 aspect-square rounded-full\r\n                        bg-arch-light\r\n                        border-2 border-arch-accent/20\r\n                        flex items-center justify-center\r\n                        text-arch-accent\r\n                        font-bold text-lg\r\n                      ",
+          className: "\n                        w-16 aspect-square rounded-full\n                        bg-arch-light\n                        border-2 border-arch-accent/20\n                        flex items-center justify-center\n                        text-arch-accent\n                        font-bold text-lg\n                      ",
           children: userName?.charAt(0)
         }
       ),

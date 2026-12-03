@@ -61,7 +61,7 @@ const AboutSection = ({ aboutButton, aboutDescription, aboutImages, aboutTitle, 
         </EditableObject>
       </div>
       <EditableObject
-        className={`max-w-xl max-xl:max-w-md shrink-0  w-full rounded-lg overflow-hidden ${pImg?.className ?? ''}`}
+        className={`max-w-xl max-xl:max-w-md shrink-0  w-full aspect-[1.2] rounded-lg overflow-hidden ${pImg?.className ?? ''}`}
         style={pImg?.style}
         path='aboutImages'
         fields={aboutImages}
